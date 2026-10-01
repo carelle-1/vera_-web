@@ -7,6 +7,7 @@
 <title>VERA - Tableau de bord</title>
   <link rel="stylesheet" href="/styleI.css?v=3">
 <link rel="stylesheet" href="/style_INFO.css?v=3">
+<link rel="stylesheet" href="/style_L.css?v=10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   </head>
@@ -277,7 +278,7 @@
             <span class="chev">&#8250;</span>
           </div>
           <div class="action-item" id="actionFollowTraining">
-            <div class="action-icon green"><img class="formation-icon" src="image\formation.png" alt="Formation" style="width:50px;height:50px;object-fit:contain;"></div>
+            <div class="action-icon green"><img class="formation-icon" src="/image/3914260.png" alt="Formation" style="width:28px;height:28px;object-fit:contain;"></div>
             <div class="action-text">
               <div>Suis une formation recommandée</div>
               <div class="action-sub">+15% sur ton score</div>
@@ -417,6 +418,231 @@
       if (!isMobile()) closeSidebar();
     });
   })();
+
+// ============== RATING POPUP (5 min after login) ==============
+(function() {
+  const RATING_DELAY = 5 * 60 * 1000; // 5 minutes
+  const STORAGE_KEY = 'vera_rating_shown';
+  const STORAGE_TIME_KEY = 'vera_session_start';
+
+  function getSessionStart() {
+    const stored = localStorage.getItem(STORAGE_TIME_KEY);
+    return stored ? parseInt(stored, 10) : null;
+  }
+
+  function setSessionStart() {
+    localStorage.setItem(STORAGE_TIME_KEY, Date.now().toString());
+  }
+
+  function clearSessionStart() {
+    localStorage.removeItem(STORAGE_TIME_KEY);
+  }
+
+  function hasRatedBefore() {
+    return localStorage.getItem(STORAGE_KEY) === 'true';
+  }
+
+  function markRatingShown() {
+    localStorage.setItem(STORAGE_KEY, 'true');
+  }
+
+  function createRatingPopup() {
+    const popup = document.createElement('div');
+    popup.id = 'ratingPopup';
+    popup.className = 'rating-popup-overlay';
+    popup.innerHTML = `
+      <div class="rating-popup">
+        <div class="rating-header">
+          <h3>Évaluez VERA</h3>
+          <button class="rating-close" aria-label="Fermer">×</button>
+        </div>
+        <div class="rating-body">
+          <p class="rating-question">Aimez-vous votre expérience sur VERA ?</p>
+          <div class="rating-options">
+            <button class="rating-btn like-btn" data-rating="1">
+              <span class="rating-icon">👍</span>
+              <span>J'aime</span>
+            </button>
+            <button class="rating-btn dislike-btn" data-rating="0">
+              <span class="rating-icon">👎</span>
+              <span>Je n'aime pas</span>
+            </button>
+          </div>
+          <p class="rating-thanks" style="display:none;">Merci pour votre avis !</p>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(popup);
+    return popup;
+  }
+
+  function showRatingPopup() {
+    if (hasRatedBefore()) return;
+    console.log('[Rating] Showing popup');
+    
+    const popup = createRatingPopup();
+    const likeBtn = popup.querySelector('.like-btn');
+    const dislikeBtn = popup.querySelector('.dislike-btn');
+    const closeBtn = popup.querySelector('.rating-close');
+    const thanksMsg = popup.querySelector('.rating-thanks');
+    const options = popup.querySelector('.rating-options');
+
+    function hidePopup() {
+      popup.classList.add('hiding');
+      setTimeout(() => popup.remove(), 300);
+    }
+
+    async function submitRating(score) {
+      const user = firebase.auth().currentUser;
+      if (!user) return;
+      
+      try {
+        await firebase.database().ref('ratings/' + user.uid).set({
+          score: score,
+          timestamp: firebase.database.ServerValue.TIMESTAMP,
+          userAgent: navigator.userAgent
+        });
+        markRatingShown();
+        options.style.display = 'none';
+        thanksMsg.style.display = 'block';
+        setTimeout(hidePopup, 2000);
+      } catch (error) {
+        console.error('Erreur envoi rating:', error);
+      }
+    }
+
+    likeBtn.addEventListener('click', () => submitRating(5));
+    dislikeBtn.addEventListener('click', () => submitRating(1));
+    closeBtn.addEventListener('click', hidePopup);
+    popup.addEventListener('click', (e) => {
+      if (e.target === popup) hidePopup();
+    });
+  }
+
+  function initRatingTimer() {
+    console.log('[Rating] initRatingTimer called');
+    firebase.auth().onAuthStateChanged((user) => {
+      console.log('[Rating] Auth state changed, user:', user ? user.uid : 'null');
+      if (!user) {
+        clearSessionStart();
+        return;
+      }
+      
+      if (hasRatedBefore()) {
+        console.log('[Rating] Already rated before');
+        return;
+      }
+
+      let sessionStart = getSessionStart();
+      if (!sessionStart) {
+        setSessionStart();
+        sessionStart = Date.now();
+      }
+
+      const elapsed = Date.now() - sessionStart;
+      const remaining = RATING_DELAY - elapsed;
+
+      console.log('[Rating] Elapsed:', elapsed, 'Remaining:', remaining);
+
+      if (remaining <= 0) {
+        console.log('[Rating] Showing immediately');
+        showRatingPopup();
+      } else {
+        console.log('[Rating] Will show in', remaining, 'ms');
+        setTimeout(showRatingPopup, remaining);
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initRatingTimer);
+  } else {
+    initRatingTimer();
+  }
+})();
+
+// ============== REAL-TIME STATS ==============
+(function() {
+  function formatStat(value) {
+    return value >= 1000 ? Math.round(value / 1000) + 'K+' : value + '+';
+  }
+
+  function updateAllStats(members, companies, satisfaction) {
+    var formattedMembers = formatStat(members);
+    var formattedCompanies = formatStat(companies);
+    var formattedSatisfaction = satisfaction === null ? '—' : satisfaction + '%';
+    
+    ['statMembers', 'statMembers2', 'statMembers3'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = formattedMembers;
+    });
+    ['statCompanies', 'statCompanies2', 'statCompanies3'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = formattedCompanies;
+    });
+    ['statSatisfaction', 'statSatisfaction2', 'statSatisfaction3'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = formattedSatisfaction;
+    });
+  }
+
+  function loadRealtimeStats() {
+    if (typeof firebase === 'undefined' || !firebase.database) return;
+
+    Promise.all([
+      firebase.database().ref('users').once('value'),
+      firebase.database().ref('ratings').once('value')
+    ]).then(function(snapshots) {
+      var users = snapshots[0].val() || {};
+      var ratings = snapshots[1].val() || {};
+      var members = Object.keys(users).length;
+      var companies = Object.keys(users).reduce(function(total, id) {
+        return total + ((users[id].role || '').toString().toLowerCase() === 'entreprise' ? 1 : 0);
+      }, 0);
+      var scores = Object.keys(ratings).map(function(id) {
+        return Number(ratings[id].score);
+      }).filter(function(score) {
+        return Number.isFinite(score);
+      });
+      var satisfaction = null;
+      if (scores.length) {
+        var average = scores.reduce(function(sum, score) { return sum + score; }, 0) / scores.length;
+        satisfaction = Math.round(average <= 5 ? average * 20 : average);
+      }
+
+      updateAllStats(members, companies, satisfaction);
+    }).catch(function(error) {
+      console.warn('Lecture des statistiques Firebase impossible :', error);
+    });
+  }
+
+  loadRealtimeStats();
+
+  // Listen for real-time rating updates
+  if (typeof firebase !== 'undefined' && firebase.database) {
+    firebase.database().ref('ratings').on('value', function(snap) {
+      var ratings = snap.val() || {};
+      var scores = Object.keys(ratings).map(function(id) {
+        return Number(ratings[id].score);
+      }).filter(function(score) {
+        return Number.isFinite(score);
+      });
+      var satisfaction = null;
+      if (scores.length) {
+        var average = scores.reduce(function(sum, score) { return sum + score; }, 0) / scores.length;
+        satisfaction = Math.round(average <= 5 ? average * 20 : average);
+      }
+      firebase.database().ref('users').once('value').then(function(userSnap) {
+        var users = userSnap.val() || {};
+        var m = Object.keys(users).length;
+        var c = Object.keys(users).reduce(function(total, id) {
+          return total + ((users[id].role || '').toString().toLowerCase() === 'entreprise' ? 1 : 0);
+        }, 0);
+        updateAllStats(m, c, satisfaction);
+      });
+    });
+  }
+})();
 </script>
 </body>
 </html>

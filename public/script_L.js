@@ -471,3 +471,51 @@ document.querySelectorAll(".social-btn").forEach((btn) => {
     formPanel.style.overflowY = activeTab.dataset.form === "login" ? "hidden" : "auto";
   }
 })();
+
+// ============== BRAND SLIDER ==============
+(function() {
+  const slider = document.getElementById("brandSlider");
+  if (!slider) return;
+  
+  const slides = slider.querySelectorAll(".brand-slide");
+  const dots = slider.querySelectorAll(".slider-dot");
+  let currentSlide = 0;
+  let slideInterval;
+  
+  function showSlide(index) {
+    slides.forEach((slide, i) => {
+      slide.classList.toggle("active", i === index);
+    });
+    dots.forEach((dot, i) => {
+      dot.classList.toggle("active", i === index);
+    });
+    currentSlide = index;
+  }
+  
+  function nextSlide() {
+    const next = (currentSlide + 1) % slides.length;
+    showSlide(next);
+  }
+  
+  function startAutoSlide() {
+    slideInterval = setInterval(nextSlide, 5000);
+  }
+  
+  function stopAutoSlide() {
+    clearInterval(slideInterval);
+  }
+  
+  dots.forEach((dot, index) => {
+    dot.addEventListener("click", () => {
+      showSlide(index);
+      stopAutoSlide();
+      startAutoSlide();
+    });
+  });
+  
+  slider.addEventListener("mouseenter", stopAutoSlide);
+  slider.addEventListener("mouseleave", startAutoSlide);
+  
+  // Start auto-slide
+  startAutoSlide();
+})();

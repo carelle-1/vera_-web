@@ -541,13 +541,32 @@ function renderAdminUsers() {
   });
 }
 
+// Rôles qu'un administrateur peut attribuer à un utilisateur
+const ADMIN_ROLE_OPTIONS = [
+  {
+    value: "chercheur_emploi",
+    label: "Chercheur d'emploi",
+    desc: "Accès au tableau de bord, aux opportunités, aux formations et aux candidatures."
+  },
+  {
+    value: "entreprise",
+    label: "Entreprise",
+    desc: "Accès à l'espace entreprise : publication d'offres, gestion de son profil."
+  },
+  {
+    value: "admin",
+    label: "Administrateur",
+    desc: "Accès à la console d'administration. Les privilèges détaillés se règlent dans l'onglet Administration."
+  }
+];
+
 function getAdminUserRoleLabel(role) {
   const rawRole = (role || "candidat").toString();
+  const known = ADMIN_ROLE_OPTIONS.find((r) => r.value === rawRole.toLowerCase());
+  if (known) return known.label;
   const labels = {
-    chercheur_emploi: "Chercheur d'emploi",
-    recruteur: "Recruteur",
-    admin: "Admin",
-    candidat: "Candidat"
+    candidat: "Candidat",
+    recruteur: "Recruteur"
   };
   return labels[rawRole.toLowerCase()] || (rawRole.charAt(0).toUpperCase() + rawRole.slice(1));
 }
@@ -616,6 +635,169 @@ function openAdminUserProfile(userId) {
     `;
   }).catch((err) => {
     body.innerHTML = `<div class="admin-modal-empty error">Impossible de charger le profil : ${escapeHtml(err.message || err.code)}</div>`;
+  });
+}
+
+// ============== CHANGEMENT DE RÔLE ==============
+let roleModalUserId = null;
+
+function closeRoleModal() {
+  const overlay = document.getElementById("userRoleOverlay");
+  if (overlay) overlay.classList.remove("active");
+  roleModalUserId = null;
+}
+
+function ensureRoleModal() {
+  let overlay = document.getElementById("userRoleOverlay");
+  if (overlay) return overlay;
+
+  overlay = document.createElement("div");
+  overlay.className = "admin-modal-overlay";
+  overlay.id = "userRoleOverlay";
+  overlay.innerHTML = `
+    <div class="admin-modal-card" style="max-width:480px;">
+      <div class="admin-modal-head">
+        <div class="admin-modal-title">Changer le rôle</div>
+        <button class="admin-modal-close" type="button" id="userRoleClose" aria-label="Fermer">×</button>
+      </div>
+      <div class="admin-modal-body" id="userRoleBody"></div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  overlay.querySelector("#userRoleClose").addEventListener("click", closeRoleModal);
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) closeRoleModal();
+  });
+
+  return overlay;
+}
+
+function openRoleModal(userId) {
+  const overlay = ensureRoleModal();
+  const body = document.getElementById("userRoleBody");
+  if (!body) return;
+
+  roleModalUserId = userId;
+  body.innerHTML = `<div class="admin-modal-empty">Chargement...</div>`;
+  overlay.classList.add("active");
+
+  firebase.database().ref("users/" + userId).once("value").then((snapshot) => {
+    const user = snapshot.val() || {};
+    const name = user.name || user.displayName || user.email || "Utilisateur";
+    const currentRole = (user.role || "chercheur_emploi").toString().toLowerCase();
+    const currentAdmin = firebase.auth().currentUser;
+    const isSelf = !!currentAdmin && currentAdmin.uid === userId;
+    const knownRole = ADMIN_ROLE_OPTIONS.some((r) => r.value === currentRole);
+
+    const options = ADMIN_ROLE_OPTIONS
+      .map((r) => `<option value="${r.value}" ${r.value === currentRole ? "selected" : ""}>${escapeHtml(r.label)}</option>`)
+      .join("");
+    const extraOption = knownRole
+      ? ""
+      : `<option value="${escapeHtml(currentRole)}" selected>${escapeHtml(getAdminUserRoleLabel(currentRole))} (rôle actuel)</option>`;
+
+    body.innerHTML = `
+      <form class="exp-form" id="userRoleForm" style="padding:0;gap:14px;">
+        <div class="admin-user-profile-head">
+          <div>
+            <div class="admin-user-profile-name">${escapeHtml(name)}</div>
+            <div class="admin-user-profile-email">${escapeHtml(user.email || "—")}</div>
+          </div>
+        </div>
+        ${isSelf ? '<div class="admin-modal-empty error">Vous ne pouvez pas modifier votre propre rôle.</div>' : ""}
+        <label>Nouveau rôle
+          <select name="role" id="userRoleSelect" ${isSelf ? "disabled" : ""}>${extraOption}${options}</select>
+        </label>
+        <p class="form-hint" id="userRoleHint"></p>
+        <div class="exp-form-actions">
+          <button type="button" class="btn-outline" id="userRoleCancel">Annuler</button>
+          <button type="submit" class="btn-primary" id="userRoleSave" ${isSelf ? "disabled" : ""}>Enregistrer</button>
+        </div>
+      </form>
+    `;
+
+    const select = document.getElementById("userRoleSelect");
+    const hint = document.getElementById("userRoleHint");
+    const saveBtn = document.getElementById("userRoleSave");
+
+    const refreshHint = () => {
+      const opt = ADMIN_ROLE_OPTIONS.find((r) => r.value === select.value);
+      if (hint) hint.textContent = opt ? opt.desc : "Rôle non standard : aucun espace dédié ne sera appliqué.";
+      if (saveBtn) saveBtn.disabled = select.value === currentRole;
+    };
+
+    if (select) select.addEventListener("change", refreshHint);
+    refreshHint();
+
+    const cancelBtn = document.getElementById("userRoleCancel");
+    if (cancelBtn) cancelBtn.addEventListener("click", closeRoleModal);
+
+    const form = document.getElementById("userRoleForm");
+    if (form) {
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        saveUserRole(userId, select ? select.value : "");
+      });
+    }
+  }).catch((err) => {
+    body.innerHTML = `<div class="admin-modal-empty error">Impossible de charger l'utilisateur : ${escapeHtml(err.message || err.code)}</div>`;
+  });
+}
+
+function saveUserRole(userId, newRole) {
+  if (!userId || !newRole) return;
+
+  const currentAdmin = firebase.auth().currentUser;
+  if (currentAdmin && currentAdmin.uid === userId) {
+    alert("Vous ne pouvez pas modifier votre propre rôle.");
+    closeRoleModal();
+    return;
+  }
+
+  const userRef = firebase.database().ref("users/" + userId);
+  const saveBtn = document.getElementById("userRoleSave");
+  if (saveBtn) saveBtn.disabled = true;
+
+  userRef.once("value").then((snapshot) => {
+    const user = snapshot.val() || {};
+    const oldRole = (user.role || "chercheur_emploi").toString().toLowerCase();
+    if (oldRole === newRole) return null;
+
+    const payload = {
+      role: newRole,
+      updatedAt: Date.now()
+    };
+
+    if (newRole === "admin") {
+      // Promotion : on mémorise le rôle d'origine et on laisse les privilèges
+      // par défaut (accès total) tant qu'ils n'ont pas été définis.
+      payload.previousRole = oldRole;
+      payload.super = false;
+      payload.privileges = null;
+    } else {
+      // Rétrogradation : on retire les droits d'administration.
+      payload.super = false;
+      payload.privileges = null;
+      payload.adminCreatedAt = null;
+    }
+
+    return userRef.update(payload).then(() => ({ oldRole, newRole }));
+  }).then((result) => {
+    if (!result) {
+      closeRoleModal();
+      return;
+    }
+    closeRoleModal();
+    renderAllAdminUsers();
+    renderDashboardUserTable();
+    renderAdmins();
+    updateNavCounts();
+    alert(`Rôle mis à jour : ${getAdminUserRoleLabel(result.oldRole)} → ${getAdminUserRoleLabel(result.newRole)}.`);
+  }).catch((err) => {
+    console.error("[ADMIN] Erreur changement de rôle:", err);
+    alert("Échec du changement de rôle : " + (err.message || err.code));
+    if (saveBtn) saveBtn.disabled = false;
   });
 }
 
@@ -911,6 +1093,7 @@ function renderAllAdminUsers() {
               <button type="button" class="row-menu-btn" data-id="${escapeHtml(user.id)}">⋯</button>
               <div class="row-dropdown" id="dropdown-${escapeHtml(user.id)}">
                 <button data-action="view" data-id="${escapeHtml(user.id)}">Voir le profil</button>
+                <button data-action="role" data-id="${escapeHtml(user.id)}">Changer le rôle</button>
                 <button data-action="verify" data-id="${escapeHtml(user.id)}">${user.verified ? "Déverifier" : "Vérifier"}</button>
                 <button data-action="toggle" data-id="${escapeHtml(user.id)}">${status === "suspendu" ? "Réactiver" : "Suspendre"}</button>
                 <button data-action="delete" data-id="${escapeHtml(user.id)}" class="danger">Supprimer</button>
@@ -2018,6 +2201,8 @@ document.addEventListener("click", (e) => {
       }
     } else if (action === "verify") {
       openVerificationModal(userId);
+    } else if (action === "role") {
+      openRoleModal(userId);
     }
     return;
   }

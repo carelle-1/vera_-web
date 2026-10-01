@@ -622,7 +622,7 @@
               <select id="adminUserFilter" class="filter-select">
                 <option value="all">Tous les rôles</option>
                 <option value="chercheur_emploi">Chercheur d'emploi</option>
-                <option value="recruteur">Recruteur</option>
+                <option value="entreprise">Entreprise</option>
                 <option value="admin">Admin</option>
               </select>
             </div>
@@ -896,6 +896,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script src="{{ asset('firebase-init.js') }}"></script>
-<script src="{{ asset('scriptAD.js') }}?v=22"></script>
+<script src="{{ asset('scriptAD.js') }}?v=23"></script>
 </body>
 </html>

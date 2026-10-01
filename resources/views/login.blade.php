@@ -6,7 +6,7 @@
 <link rel="icon" href="/image/vera1.png">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>VERA - Connexion / Inscription</title>
-<link rel="stylesheet" href="/style_L.css?v=10">
+<link rel="stylesheet" href="/style_L.css?v=15">
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>
@@ -35,29 +35,76 @@
 
   <!-- LEFT PANEL -->
   <aside class="brand-panel">
-    <div class="brand-panel-content">
-        <!-- <div class="brand" style="flex-direction:column;align-items:center;text-align:center;">
-        <div class="brand-logo" style="background:none;border:none;border-radius:0;backdrop-filter:none;width:224px;height:140px; margin: 0 10px -100px -27px;"><img src="/image/veras1.png" alt="VERA" style="width:100%;height:100%;object-fit:contain;"></div>
-        <div>
-          <img class="brand-name-img" src="/image/veras2.png" alt="VERA">
-          <div class="brand-tag">Real Opportunities, Smart Jobs</div>
+    <div class="brand-slider" id="brandSlider">
+      <!-- Slide 1: Text content -->
+      <div class="brand-slide active" data-slide="0">
+        <div class="brand-panel-content">
+          <h1 data-home-text="hero_title">Trouvez votre prochaine opportunité.</h1>
+          <p data-home-text="hero_subtitle">VERA analyse ton profil et trouve les opportunités adaptées à ton profil pour booster ta carrière 24h/24, 7j/7 .</p>
+
+          <ul class="feature-list">
+            <li><span class="feature-icon"><span class="feature-glyph" style="-webkit-mask-image:url(/image/mission.png);mask-image:url(/image/mission.png);"></span></span> <span data-home-text="feature_1">Des offres qui correspondent vraiment à ton profil</span></li>
+            <li><span class="feature-icon"><span class="feature-glyph" style="-webkit-mask-image:url(/image/3914260.png);mask-image:url(/image/3914260.png);"></span></span> <span data-home-text="feature_2">Les offres d'emploi boostées automatiquement par l'IA</span></li>
+            <li><span class="feature-icon"><span class="feature-glyph" style="-webkit-mask-image:url(/image/3916740.png);mask-image:url(/image/3916740.png);"></span></span> <span data-home-text="feature_3">Un coaching carrière personnalisé</span></li>
+          </ul>
         </div>
-      </div> -->
-
-      <h1 data-home-text="hero_title">Trouvez votre prochaine opportunité.</h1>
-      <p data-home-text="hero_subtitle">VERA analyse ton profil et trouve les opportunités adaptées à ton profil pour booster ta carrière 24h/24, 7j/7 .</p>
-
-      <ul class="feature-list">
-        <li><span class="feature-icon"><span class="feature-glyph" style="-webkit-mask-image:url(/image/mission.png);mask-image:url(/image/mission.png);"></span></span> <span data-home-text="feature_1">Des offres qui correspondent vraiment à ton profil</span></li>
-        <li><span class="feature-icon"><span class="feature-glyph" style="-webkit-mask-image:url(/image/3914260.png);mask-image:url(/image/3914260.png);"></span></span> <span data-home-text="feature_2">Les offres d'emploi boostées automatiquement par l'IA</span></li>
-        <li><span class="feature-icon"><span class="feature-glyph" style="-webkit-mask-image:url(/image/3916740.png);mask-image:url(/image/3916740.png);"></span></span> <span data-home-text="feature_3">Un coaching carrière personnalisé</span></li>
-      </ul>
-
-      <div class="stats-row">
-        <div class="stat-block"><strong id="statMembers">0</strong><span>Membres actifs</span></div>
-        <div class="stat-block"><strong id="statCompanies">0</strong><span>Entreprises partenaires</span></div>
-        <div class="stat-block"><strong id="statSatisfaction">0%</strong><span>Taux de satisfaction</span></div>
       </div>
+
+      <!-- Slide 2: 1.png -->
+      <div class="brand-slide" data-slide="1">
+        <div class="brand-panel-content brand-slide-image">
+          <div class="brand-slide-media">
+            <img src="/image/1.png" alt="VERA" class="slide-image">
+          </div>
+          <p class="brand-slide-text">Vera simplifie votre quotidien professionnel</p>
+        </div>
+      </div>
+
+      <!-- Slide 3: 2.png -->
+      <div class="brand-slide" data-slide="2">
+        <div class="brand-panel-content brand-slide-image">
+          <div class="brand-slide-media">
+            <img src="/image/2.png" alt="VERA" class="slide-image">
+          </div>
+          <p class="brand-slide-text">Trouvez des opportunités adaptées à votre profil</p>
+        </div>
+      </div>
+
+      <!-- Slide 4: 3.png -->
+      <div class="brand-slide" data-slide="3">
+        <div class="brand-panel-content brand-slide-image">
+          <div class="brand-slide-media">
+            <img src="/image/3.png" alt="VERA" class="slide-image">
+          </div>
+          <p class="brand-slide-text">Connectez talents, entreprise, et opportunité</p>
+        </div>
+      </div>
+
+      <!-- Slide 5: 4.png -->
+      <div class="brand-slide" data-slide="4">
+        <div class="brand-panel-content brand-slide-image">
+          <div class="brand-slide-media">
+            <img src="/image/4.png" alt="VERA" class="slide-image">
+          </div>
+          <p class="brand-slide-text">Construisons ensemble un avenir professionnel meilleur</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Static Stats Bar -->
+    <div class="stats-bar">
+      <div class="stat-block"><strong id="statMembers">10+</strong><span>Membres actifs</span></div>
+      <div class="stat-block"><strong id="statCompanies">4+</strong><span>Entreprises partenaires</span></div>
+      <div class="stat-block"><strong id="statSatisfaction">—</strong><span>Taux de satisfaction</span></div>
+    </div>
+
+    <!-- Slider Navigation -->
+    <div class="slider-nav">
+      <button class="slider-dot active" data-slide="0" aria-label="Slide 1"></button>
+      <button class="slider-dot" data-slide="1" aria-label="Slide 2"></button>
+      <button class="slider-dot" data-slide="2" aria-label="Slide 3"></button>
+      <button class="slider-dot" data-slide="3" aria-label="Slide 4"></button>
+      <button class="slider-dot" data-slide="4" aria-label="Slide 5"></button>
     </div>
 
     <div class="blob blob-1"></div>
@@ -122,14 +169,14 @@
 
         <p class="switch-line">Pas encore de compte ? <button type="button" class="link-switch" data-form="signup">Créer un compte</button></p>
 
-        <div class="store-badges">
+        <!-- <div class="store-badges">
           <a href="https://play.google.com/store/apps/details?id=veras.com&pcampaignid=web_share" target="_blank" rel="noopener" class="store-badge-link">
             <img src="{{ asset('image/google-play.png') }}" alt="Télécharger sur Google Play" class="store-badge store-badge-google">
           </a>
           <a href="https://apps.apple.com/" target="_blank" rel="noopener" class="store-badge-link">
-            <img src="{{ asset('image/App-Store.png') }}" alt="Télécharger sur l'App Store" class="store-badge store-badge-apple">
+            <img src="{{ asset('image/App-Store1.png') }}" alt="Télécharger sur l'App Store" class="store-badge store-badge-apple">
           </a>
-        </div>
+        </div> -->
       </form>
 
       <!-- SIGNUP FORM -->
@@ -303,17 +350,37 @@
 <script src="script_L.js?v=2"></script>
 <script>
   // Affiche les valeurs par défaut immédiatement
-    (function() {
-      var m = document.getElementById('statMembers');
-      var s = document.getElementById('statSatisfaction');
-      var c = document.getElementById('statCompanies');
-      if(m) m.textContent = '—';
-      if(s) s.textContent = '—';
-      if(c) c.textContent = '—';
-    })();
+  (function() {
+    var ids = ['statMembers', 'statMembers2', 'statMembers3',
+               'statCompanies', 'statCompanies2', 'statCompanies3',
+               'statSatisfaction', 'statSatisfaction2', 'statSatisfaction3'];
+    ids.forEach(function(id) {
+      var el = document.getElementById(id);
+      if(el) el.textContent = '—';
+    });
+  })();
 
   function formatStat(value) {
     return value >= 1000 ? Math.round(value / 1000) + 'K+' : value + '+';
+  }
+
+  function updateAllStats(members, companies, satisfaction) {
+    var formattedMembers = formatStat(members);
+    var formattedCompanies = formatStat(companies);
+    var formattedSatisfaction = satisfaction === null ? '—' : satisfaction + '%';
+    
+    ['statMembers', 'statMembers2', 'statMembers3'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = formattedMembers;
+    });
+    ['statCompanies', 'statCompanies2', 'statCompanies3'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = formattedCompanies;
+    });
+    ['statSatisfaction', 'statSatisfaction2', 'statSatisfaction3'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = formattedSatisfaction;
+    });
   }
 
   function loadRealtimeStats() {
@@ -340,15 +407,43 @@
         satisfaction = Math.round(average <= 5 ? average * 20 : average);
       }
 
-      document.getElementById('statMembers').textContent = formatStat(members);
-      document.getElementById('statCompanies').textContent = formatStat(companies);
-      document.getElementById('statSatisfaction').textContent = satisfaction === null ? '—' : satisfaction + '%';
+      updateAllStats(members, companies, satisfaction);
     }).catch(function(error) {
       console.warn('Lecture des statistiques Firebase impossible :', error);
     });
   }
 
   loadRealtimeStats();
+
+  // Listen for real-time rating updates
+  if (typeof firebase !== 'undefined' && firebase.database) {
+    firebase.database().ref('ratings').on('value', function(snap) {
+      var ratings = snap.val() || {};
+      var scores = Object.keys(ratings).map(function(id) {
+        return Number(ratings[id].score);
+      }).filter(function(score) {
+        return Number.isFinite(score);
+      });
+      var satisfaction = null;
+      if (scores.length) {
+        var average = scores.reduce(function(sum, score) { return sum + score; }, 0) / scores.length;
+        satisfaction = Math.round(average <= 5 ? average * 20 : average);
+      }
+      var members = document.getElementById('statMembers');
+      var companies = document.getElementById('statCompanies');
+      if (members && companies) {
+        // Re-fetch user counts
+        firebase.database().ref('users').once('value').then(function(userSnap) {
+          var users = userSnap.val() || {};
+          var m = Object.keys(users).length;
+          var c = Object.keys(users).reduce(function(total, id) {
+            return total + ((users[id].role || '').toString().toLowerCase() === 'entreprise' ? 1 : 0);
+          }, 0);
+          updateAllStats(m, c, satisfaction);
+        });
+      }
+    });
+  }
 
   fetch('/api/home-texts', { signal: AbortSignal.timeout(5000) })
     .then(function(r){return r.json();})
@@ -361,171 +456,6 @@
     .catch(function(err){
       console.warn('Home texts fallback active:', err);
     });
-
-  // Nombre réel de comptes entreprise présents dans Firebase (users avec role = entreprise)
-  // Signup form validation with reCAPTCHA
-  (function() {
-    var signupBtn = document.getElementById('signupSubmitBtn');
-    var signupForm = document.getElementById('signupForm');
-    var recaptchaError = document.getElementById('recaptchaError');
-
-    // Prevent any native form submission
-    signupForm.addEventListener('submit', function(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      e.stopImmediatePropagation();
-      return false;
-    });
-
-    // Prevent Enter key from submitting the form
-    ['signupFirstName', 'signupLastName', 'signupEmail', 'signupPassword', 'signupConfirm'].forEach(function(id) {
-      var el = document.getElementById(id);
-      if (el) {
-        el.addEventListener('keydown', function(e) {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            e.stopPropagation();
-          }
-        });
-      }
-    });
-
-    function validateForm() {
-      var firstName = document.getElementById('signupFirstName').value.trim();
-      var lastName = document.getElementById('signupLastName').value.trim();
-      var email = document.getElementById('signupEmail').value.trim();
-      var password = document.getElementById('signupPassword').value;
-      var confirm = document.getElementById('signupConfirm').value;
-      var terms = document.getElementById('termsCheckbox').checked;
-
-      if (!firstName) return 'Veuillez entrer votre prénom';
-      if (!lastName) return 'Veuillez entrer votre nom';
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'Email invalide';
-      if (password.length < 6) return 'Mot de passe trop court (min 6 caractères)';
-      if (password !== confirm) return 'Les mots de passe ne correspondent pas';
-      if (!terms) return 'Vous devez accepter les conditions';
-      return null;
-    }
-
-    // Prevent any native form submission
-    signupForm.addEventListener('submit', function(e) {
-      e.preventDefault();
-      e.stopPropagation();
-    });
-
-    // Intercept submit button click
-    signupBtn.addEventListener('click', function(e) {
-      // If reCAPTCHA not validated, button is disabled and click won't reach here
-      // But we add a check for safety
-      if (this.disabled) {
-        recaptchaError.textContent = 'Veuillez valider le reCAPTCHA.';
-        return;
-      }
-
-      e.preventDefault();
-      e.stopPropagation();
-
-      var validationError = validateForm();
-      if (validationError) {
-        recaptchaError.textContent = validationError;
-        return;
-      }
-
-      recaptchaError.textContent = '';
-
-      // Show loading state
-      var btn = signupForm.querySelector('.btn-submit');
-      var original = btn.textContent;
-      btn.textContent = "Création du compte...";
-      btn.classList.add("loading");
-
-      // Get form data
-      var firstName = document.getElementById('signupFirstName').value.trim();
-      var lastName = document.getElementById('signupLastName').value.trim();
-      var email = document.getElementById('signupEmail').value.trim();
-      var password = document.getElementById('signupPassword').value;
-      var isCompany = document.getElementById('signupIsCompany') ? document.getElementById('signupIsCompany').getAttribute('aria-checked') === 'true' : false;
-      var companyDocInput = document.getElementById('signupCompanyDoc');
-      var role = isCompany ? 'entreprise' : 'chercheur_emploi';
-      var fullName = (firstName + ' ' + lastName).trim();
-
-      // Create Firebase user
-      firebase.auth().createUserWithEmailAndPassword(email, password)
-          .then(function(userCredential) {
-            var user = userCredential.user;
-
-            var userData = {
-              firstName: firstName,
-              lastName: lastName,
-              fullName: fullName,
-              email: email,
-              role: role,
-              createdAt: firebase.database.ServerValue.TIMESTAMP
-            };
-
-            if (isCompany && companyDocInput && companyDocInput.files.length > 0) {
-              var file = companyDocInput.files[0];
-              return user.getIdToken().then(function(idToken) {
-                return uploadCompanyDocToCloudinary(file, idToken).then(function(cloudinaryResult) {
-                  if (cloudinaryResult && cloudinaryResult.success) {
-                    userData.companyDocUrl = cloudinaryResult.url || '';
-                    userData.companyDocName = cloudinaryResult.name || file.name;
-                    userData.companyDocPublicId = cloudinaryResult.publicId || '';
-                  } else {
-                    userData.companyDocUrl = '';
-                    userData.companyDocName = file.name;
-                  }
-                  return firebase.database().ref('users/' + user.uid).set(userData);
-                });
-              });
-            }
-
-            return firebase.database().ref('users/' + user.uid).set(userData);
-          })
-          .then(function() {
-            if (firebase.auth().currentUser) {
-              firebase.auth().currentUser.updateProfile({ displayName: fullName });
-            }
-            btn.textContent = original;
-            btn.classList.remove('loading');
-            window.location.href = isCompany ? '/entreprise' : '/tableau-de-bord';
-          })
-          .catch(function(error) {
-            btn.textContent = original;
-            btn.classList.remove('loading');
-            recaptchaError.textContent = firebaseAuthError(error);
-          });
-    });
-
-    // Helper: upload company doc to Cloudinary
-    function getCsrfToken() {
-      var meta = document.querySelector('meta[name="csrf-token"]');
-      return meta ? meta.getAttribute('content') : '';
-    }
-    function uploadCompanyDocToCloudinary(file, idToken) {
-      var formData = new FormData();
-      formData.append('file', file);
-      formData.append('_token', getCsrfToken());
-      return fetch('/upload-company-doc', {
-        method: 'POST',
-        headers: {
-          'X-CSRF-TOKEN': getCsrfToken(),
-          'Authorization': 'Bearer ' + (idToken || '')
-        },
-        body: formData
-      }).then(function(response) {
-        return response.json().then(function(data) {
-          if (!response.ok) {
-            var error = new Error(data.message || 'Erreur upload Cloudinary');
-            error.response = response;
-            error.data = data;
-            throw error;
-          }
-          return data;
-        });
-      });
-    }
-  })();
 </script>
 </body>
 </html>
