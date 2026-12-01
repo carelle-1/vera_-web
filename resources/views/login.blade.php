@@ -6,28 +6,11 @@
 <link rel="icon" href="/image/vera1.png">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>VERA - Connexion / Inscription</title>
-<link rel="stylesheet" href="/style_L.css?v=15">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="/style_L.css?v=20">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script>
-    window.onRecaptchaSuccess = function(token) {
-      var btn = document.getElementById('signupSubmitBtn');
-      var errorEl = document.getElementById('recaptchaError');
-      var tokenInput = document.getElementById('recaptchaToken');
-      if (btn) btn.disabled = false;
-      if (errorEl) errorEl.textContent = '';
-      if (tokenInput) tokenInput.value = token;
-    };
-    window.onRecaptchaExpired = function() {
-      var btn = document.getElementById('signupSubmitBtn');
-      var errorEl = document.getElementById('recaptchaError');
-      if (btn) btn.disabled = true;
-      if (errorEl) errorEl.textContent = 'reCAPTCHA expiré. Veuillez réessayer.';
-    };
-  </script>
-  @if(config('services.recaptcha.enabled'))
-    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-  @endif
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  
   </head>
 <body>
 
@@ -112,7 +95,7 @@
   </aside>
 
   <!-- RIGHT PANEL -->
-  <main class="form-panel">
+  <main class="form-panel" data-active-form="login">
      <div class="form-wrap">
 
       <div class="form-brand-header">
@@ -127,13 +110,16 @@
 
       <!-- LOGIN FORM -->
       <form class="auth-form active" id="loginForm" novalidate>
+        <h2 class="mobile-form-title">Connexion</h2>
         <!-- <h2>Content de te revoir</h2> -->
         <p class="form-sub">Connecte-toi pour retrouver tes opportunités.</p>
 
         <div class="social-row">
           <button type="button" class="social-btn">
             <svg viewBox="0 0 48 48" width="18" height="18"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 6.1 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 16 19 13 24 13c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.4 26.7 36 24 36c-5.2 0-9.6-3.1-11.3-7.6l-6.5 5C9.6 39.6 16.3 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C39.8 36.6 44 31 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
-            Google
+            <svg class="mobile-login-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+            <span class="social-label">Google</span>
+            <span class="mobile-social-label">Se connecter avec Google</span>
           </button>
         </div>
 
@@ -143,7 +129,7 @@
           <label>Adresse email</label>
           <div class="input-wrap">
             <span class="input-icon"><img src="/image/3916651.png" alt="" style="width:16px;height:16px;object-fit:contain;"></span>
-            <input type="email" id="loginEmail" placeholder="toi@exemple.com" autocomplete="email">
+            <input type="email" id="loginEmail" placeholder="toi@exemple.com" data-desktop-placeholder="toi@exemple.com" data-mobile-placeholder="Email" autocomplete="email">
           </div>
           <span class="field-error" id="loginEmailError"></span>
         </div>
@@ -152,7 +138,7 @@
           <label>Mot de passe</label>
           <div class="input-wrap">
             <span class="input-icon"><img src="/image/3917606.png" alt="" style="width:16px;height:16px;object-fit:contain;"></span>
-            <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+            <input type="password" id="loginPassword" placeholder="••••••••" data-desktop-placeholder="••••••••" data-mobile-placeholder="Mot de passe" autocomplete="current-password">
             <button type="button" class="toggle-pass" data-target="loginPassword"><i class="ph ph-eye"></i></button>
           </div>
           <span class="field-error" id="loginPasswordError"></span>
@@ -167,7 +153,7 @@
 
         <button type="submit" class="btn-submit">Se connecter</button>
 
-        <p class="switch-line">Pas encore de compte ? <button type="button" class="link-switch" data-form="signup">Créer un compte</button></p>
+        <p class="switch-line"><span class="desktop-switch-prefix">Pas encore de compte ?</span> <button type="button" class="link-switch" data-form="signup">Créer un compte</button></p>
 
         <!-- <div class="store-badges">
           <a href="https://play.google.com/store/apps/details?id=veras.com&pcampaignid=web_share" target="_blank" rel="noopener" class="store-badge-link">
@@ -181,7 +167,8 @@
 
       <!-- SIGNUP FORM -->
       <form class="auth-form" id="signupForm" novalidate>
-        <h2>Crée ton compte</h2>
+        <h2 class="desktop-signup-title">Crée ton compte</h2>
+        <h2 class="mobile-signup-title">Créer un compte</h2>
         <p class="form-sub">Rejoins VERA et laisse l'IA travailler pour toi.</p>
 
         <div class="social-row">
@@ -196,12 +183,18 @@
         <div class="field-row">
           <div class="field-group">
             <label>Prénom</label>
-            <input type="text" id="signupFirstName" placeholder="Junior">
+            <div class="input-wrap">
+              <span class="input-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4.42 0-8 2.24-8 5v3h16v-3c0-2.76-3.58-5-8-5Z"/></svg></span>
+              <input type="text" id="signupFirstName" placeholder="Junior" data-desktop-placeholder="Junior" data-mobile-placeholder="Prénom" autocomplete="given-name">
+            </div>
             <span class="field-error" id="signupFirstNameError"></span>
           </div>
           <div class="field-group">
             <label>Nom</label>
-            <input type="text" id="signupLastName" placeholder="Tchouaka">
+            <div class="input-wrap">
+              <span class="input-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4.42 0-8 2.24-8 5v3h16v-3c0-2.76-3.58-5-8-5Z"/></svg></span>
+              <input type="text" id="signupLastName" placeholder="Tchouaka" data-desktop-placeholder="Tchouaka" data-mobile-placeholder="Nom" autocomplete="family-name">
+            </div>
             <span class="field-error" id="signupLastNameError"></span>
           </div>
         </div>
@@ -210,32 +203,34 @@
           <label>Adresse email</label>
           <div class="input-wrap">
             <span class="input-icon"><img src="/image/3916651.png" alt="" style="width:16px;height:16px;object-fit:contain;"></span>
-            <input type="email" id="signupEmail" placeholder="toi@exemple.com">
+            <input type="email" id="signupEmail" placeholder="toi@exemple.com" data-desktop-placeholder="toi@exemple.com" data-mobile-placeholder="Email" autocomplete="email">
           </div>
           <span class="field-error" id="signupEmailError"></span>
         </div>
 
-        <div class="field-group">
-          <label>Mot de passe</label>
-          <div class="input-wrap">
-            <span class="input-icon"><img src="/image/3917606.png" alt="" style="width:16px;height:16px;object-fit:contain;"></span>
-            <input type="password" id="signupPassword" placeholder="6 caractères minimum">
-            <button type="button" class="toggle-pass" data-target="signupPassword"><i class="ph ph-eye"></i></button>
+<div class="field-row">
+          <div class="field-group">
+            <label>Mot de passe</label>
+            <div class="input-wrap">
+              <span class="input-icon"><img src="/image/3917606.png" alt="" style="width:16px;height:16px;object-fit:contain;"></span>
+              <input type="password" id="signupPassword" placeholder="6 caractères minimum" data-desktop-placeholder="6 caractères minimum" data-mobile-placeholder="Mot de passe" autocomplete="new-password">
+              <button type="button" class="toggle-pass" data-target="signupPassword"><i class="ph ph-eye"></i></button>
+            </div>
+            <div class="strength-bar"><span id="strengthFill"></span></div>
+            <span class="field-hint" id="strengthLabel">Force du mot de passe</span>
+            <span class="field-error" id="signupPasswordError"></span>
           </div>
-          <div class="strength-bar"><span id="strengthFill"></span></div>
-          <span class="field-hint" id="strengthLabel">Force du mot de passe</span>
-          <span class="field-error" id="signupPasswordError"></span>
-        </div>
 
-<div class="field-group">
+          <div class="field-group">
             <label>Confirmer le mot de passe</label>
             <div class="input-wrap">
               <span class="input-icon"><img src="/image/3917606.png" alt="" style="width:16px;height:16px;object-fit:contain;"></span>
-              <input type="password" id="signupConfirm" placeholder="••••••••">
+              <input type="password" id="signupConfirm" placeholder="••••••••" data-desktop-placeholder="••••••••" data-mobile-placeholder="Confirmer mot de passe" autocomplete="new-password">
               <button type="button" class="toggle-pass" data-target="signupConfirm"><i class="ph ph-eye"></i></button>
             </div>
             <span class="field-error" id="signupConfirmError"></span>
-            </div>
+          </div>
+        </div>
 
             <div class="company-toggle-section">
               <div class="toggle-switch-wrap" id="companyToggleWrap">
@@ -243,7 +238,8 @@
                   <span class="toggle-icon">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
                   </span>
-                  Compte entreprise
+                  <span class="desktop-company-label">Compte entreprise</span>
+                  <span class="mobile-company-label">Je suis une entreprise</span>
                 </span>
                 <button type="button" class="toggle-switch" id="signupIsCompany" role="switch" aria-checked="false" aria-label="Activer le compte entreprise">
                   <span class="toggle-switch-knob" id="companyToggleKnob">—</span>
@@ -285,16 +281,10 @@
           </label>
           <span class="field-error" id="termsError"></span>
 
-          <div class="field-group">
-            <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}" data-callback="onRecaptchaSuccess" data-expired-callback="onRecaptchaExpired"></div>
-            <span class="field-error" id="recaptchaError"></span>
-          </div>
-
-          <input type="hidden" id="recaptchaToken" name="g-recaptcha-response">
-
-          <button type="button" class="btn-submit" id="signupSubmitBtn" disabled>
+          <button type="submit" class="btn-submit" id="signupSubmitBtn">
           <span class="btn-state-icon" id="signupBtnIcon">—</span>
-          <span class="btn-label">Créer mon compte</span>
+          <span class="btn-label desktop-signup-label">Créer mon compte</span>
+          <span class="btn-label mobile-signup-label">S'inscrire</span>
         </button>
 
         <p class="switch-line">Déjà un compte ? <button type="button" class="link-switch" data-form="login">Se connecter</button></p>
@@ -328,13 +318,30 @@
         </div>
       </form>
 
-      <!-- SUCCESS MESSAGE -->
-      <div class="success-box" id="successBox">
-        <div class="success-icon">✓</div>
-        <h2 id="successTitle">C'est fait !</h2>
-        <p id="successText">Ton compte a bien été créé.</p>
-        <button class="btn-submit" id="successBtn">Continuer</button>
-      </div>
+      <!-- EMAIL VERIFICATION FORM -->
+      <form class="auth-form" id="verifyForm" novalidate>
+        <h2 class="desktop-signup-title">Vérification</h2>
+        <h2 class="mobile-signup-title">Vérifier l'email</h2>
+        <p class="form-sub">Un code à 6 caractères a été envoyé à <strong id="verifyEmailShown"></strong>.</p>
+
+        <div class="field-group">
+          <label>Code de vérification</label>
+          <div class="input-wrap">
+            <span class="input-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg></span>
+            <input type="text" id="verifyCode" placeholder="ABC123" maxlength="6" autocomplete="one-time-code" style="text-transform:uppercase; letter-spacing: 4px;">
+          </div>
+          <span class="field-error" id="verifyCodeError"></span>
+        </div>
+
+        <button type="submit" class="btn-submit" id="verifySubmitBtn" disabled>
+          <span class="btn-state-icon" id="verifyBtnIcon">—</span>
+          <span class="btn-label desktop-signup-label">Vérifier</span>
+          <span class="btn-label mobile-signup-label">Valider</span>
+        </button>
+
+        <p class="switch-line"><button type="button" class="link-switch" id="resendCodeBtn">Renvoyer le code</button></p>
+        <p class="switch-line"><button type="button" class="link-switch" data-form="signup">Retour à l'inscription</button></p>
+      </form>
 
     </div>
   </main>
@@ -345,9 +352,10 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="firebase-init.js"></script>
 
-<script src="script_L.js?v=2"></script>
+<script src="script_L.js?v=6"></script>
 <script>
   // Affiche les valeurs par défaut immédiatement
   (function() {

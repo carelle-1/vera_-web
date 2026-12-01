@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/style_INFO.css">
   <link rel="stylesheet" href="/styleI.css?v=3">
   @yield('styles')
+  <link rel="stylesheet" href="/style_responsive.css?v=1">
 </head>
 <body>
 
@@ -32,6 +33,10 @@
       <a class="nav-item {{ request()->is('oppotunite') ? 'active' : '' }}" href="/oppotunite">
         <img class="nav-icon" src="/image/3916670.png" alt="Opportunités">
         Opportunités
+      </a>
+      <a class="nav-item {{ request()->is('veille') ? 'active' : '' }}" href="/veille">
+        <img class="nav-icon" src="/image/oeil.png" alt="Veille du marché">
+        Veille du marché
       </a>
       <a class="nav-item {{ request()->is('candidatures') ? 'active' : '' }}" href="/candidatures">
         <img class="nav-icon" src="/image/3917512.png" alt="Candidatures">

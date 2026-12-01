@@ -8,6 +8,22 @@ const tabs = document.querySelectorAll(".auth-tab");
 const forms = document.querySelectorAll(".auth-form");
 const indicator = document.getElementById("tabIndicator");
 const successBox = document.getElementById("successBox");
+const mobilePlaceholderMedia = window.matchMedia("(max-width: 600px)");
+
+function updateAuthPlaceholders() {
+  document.querySelectorAll("[data-mobile-placeholder]").forEach(input => {
+    input.placeholder = mobilePlaceholderMedia.matches
+      ? input.dataset.mobilePlaceholder
+      : input.dataset.desktopPlaceholder;
+  });
+}
+
+updateAuthPlaceholders();
+if (mobilePlaceholderMedia.addEventListener) {
+  mobilePlaceholderMedia.addEventListener("change", updateAuthPlaceholders);
+} else {
+  mobilePlaceholderMedia.addListener(updateAuthPlaceholders);
+}
 
 function switchTo(formName) {
   tabs.forEach(t => t.classList.toggle("active", t.dataset.form === formName));
@@ -22,7 +38,11 @@ function switchTo(formName) {
   successBox.classList.remove("active");
   const formPanel = document.querySelector(".form-panel");
   if (formPanel) {
+    formPanel.dataset.activeForm = formName;
     formPanel.style.overflowY = formName === "login" ? "hidden" : "auto";
+  }
+  if (window.matchMedia("(max-width: 600px)").matches) {
+    window.scrollTo(0, 0);
   }
   if (formName === "signup") {
     setTimeout(updateSignupButtonState, 0);
@@ -35,6 +55,8 @@ function showForm(formId) {
   successBox.classList.remove("active");
   const f = document.getElementById(formId);
   if (f) f.classList.add("active");
+  const formPanel = document.querySelector(".form-panel");
+  if (formPanel) formPanel.dataset.activeForm = formId.replace("Form", "");
 }
 
 tabs.forEach(tab => {
@@ -173,7 +195,7 @@ loginForm.addEventListener("submit", (e) => {
       console.log("[LOGIN] erreur après login:", error);
       btn.textContent = original;
       btn.classList.remove("loading");
-      setError("loginPassword", "loginPasswordError", firebaseAuthError(error));
+      showError("Erreur", firebaseAuthError(error));
     });
 });
 
@@ -342,6 +364,253 @@ if (termsCheckbox) termsCheckbox.addEventListener("change", updateSignupButtonSt
 if (companyDocInput) companyDocInput.addEventListener("change", updateSignupButtonState);
 if (signupIsCompany) signupIsCompany.addEventListener("click", () => setTimeout(updateSignupButtonState, 50));
 
+// ============== SIGNUP FORM SUBMIT ==============
+const signupForm = document.getElementById("signupForm");
+
+if (signupForm) {
+  signupForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    let valid = true;
+
+    const firstName = document.getElementById("signupFirstName").value.trim();
+    const lastName = document.getElementById("signupLastName").value.trim();
+    const email = document.getElementById("signupEmail").value.trim();
+    verifyEmail = email;
+    const password = document.getElementById("signupPassword").value;
+    const confirm = document.getElementById("signupConfirm").value;
+    const terms = document.getElementById("termsCheckbox").checked;
+    const isCompany = signupIsCompany ? signupIsCompany.getAttribute("aria-checked") === "true" : false;
+    const companyDocInput = document.getElementById("signupCompanyDoc");
+
+    if (!firstName) {
+      setError("signupFirstName", "signupFirstNameError", "Le prénom est requis.");
+      valid = false;
+    } else {
+      setError("signupFirstName", "signupFirstNameError", "");
+    }
+
+    if (!lastName) {
+      setError("signupLastName", "signupLastNameError", "Le nom est requis.");
+      valid = false;
+    } else {
+      setError("signupLastName", "signupLastNameError", "");
+    }
+
+    if (!email) {
+      setError("signupEmail", "signupEmailError", "L'adresse email est requise.");
+      valid = false;
+    } else if (!isValidEmail(email)) {
+      setError("signupEmail", "signupEmailError", "Adresse email invalide.");
+      valid = false;
+    } else {
+      setError("signupEmail", "signupEmailError", "");
+    }
+
+    if (!password) {
+      setError("signupPassword", "signupPasswordError", "Le mot de passe est requis.");
+      valid = false;
+    } else if (password.length < 6) {
+      setError("signupPassword", "signupPasswordError", "6 caractères minimum.");
+      valid = false;
+    } else {
+      setError("signupPassword", "signupPasswordError", "");
+    }
+
+    if (!confirm) {
+      setError("signupConfirm", "signupConfirmError", "Confirmez votre mot de passe.");
+      valid = false;
+    } else if (confirm !== password) {
+      setError("signupConfirm", "signupConfirmError", "Les mots de passe ne correspondent pas.");
+      valid = false;
+    } else {
+      setError("signupConfirm", "signupConfirmError", "");
+    }
+
+    if (!terms) {
+      setError("termsCheckbox", "termsError", "Vous devez accepter les conditions.");
+      valid = false;
+    } else {
+      setError("termsCheckbox", "termsError", "");
+    }
+
+    if (isCompany && (!companyDocInput || companyDocInput.files.length === 0)) {
+      setError("signupCompanyDoc", "signupCompanyDocError", "Un justificatif est requis pour un compte entreprise.");
+      valid = false;
+    } else {
+      setError("signupCompanyDoc", "signupCompanyDocError", "");
+    }
+
+    if (!valid) return;
+
+    const btn = signupForm.querySelector(".btn-submit");
+    const original = btn.textContent;
+    btn.textContent = "Inscription...";
+    btn.classList.add("loading");
+
+    firebase.auth().createUserWithEmailAndPassword(email, password)
+      .then((userCredential) => {
+        const user = userCredential.user;
+        const displayName = firstName + " " + lastName;
+        return user.updateProfile({ displayName }).then(() => user.getIdToken());
+      })
+      .then((idToken) => {
+        return fetch("/sync-firebase-auth", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || ""
+          },
+          body: JSON.stringify({ idToken: idToken })
+        }).then(response => response.json());
+      })
+      .then((data) => {
+        if (data.success) {
+          // Envoi du code de vérification
+          return fetch("/api/send-verification-code", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || ""
+            },
+            body: JSON.stringify({ email: email })
+          }).then(response => response.json());
+        } else {
+          throw new Error(data.error || "Erreur de synchronisation");
+        }
+      })
+      .then((data) => {
+        if (data.success) {
+          // Afficher le formulaire de vérification
+          document.getElementById("verifyEmailShown").textContent = email;
+          signupForm.classList.remove("active");
+          document.getElementById("verifyForm").classList.add("active");
+          document.getElementById("verifyCode").focus();
+        } else {
+          throw new Error(data.error || "Erreur envoi code");
+        }
+      })
+      .catch((error) => {
+        btn.textContent = original;
+        btn.classList.remove("loading");
+        showError("Erreur", firebaseAuthError(error));
+      });
+  });
+}
+
+// ============== EMAIL VERIFICATION ==============
+const verifyForm = document.getElementById("verifyForm");
+const verifyCodeInput = document.getElementById("verifyCode");
+const verifySubmitBtn = document.getElementById("verifySubmitBtn");
+const resendCodeBtn = document.getElementById("resendCodeBtn");
+
+let verifyEmail = "";
+
+function updateVerifyButtonState() {
+  const code = verifyCodeInput ? verifyCodeInput.value.trim() : "";
+  const valid = code.length === 6;
+  if (verifySubmitBtn) {
+    verifySubmitBtn.disabled = !valid;
+  }
+  const verifyBtnIcon = document.getElementById("verifyBtnIcon");
+  if (verifyBtnIcon) {
+    verifyBtnIcon.textContent = valid ? "✓" : "—";
+  }
+}
+
+if (verifyCodeInput) {
+  verifyCodeInput.addEventListener("input", (e) => {
+    e.target.value = e.target.value.toUpperCase();
+    updateVerifyButtonState();
+  });
+}
+
+if (verifyForm) {
+  verifyForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const code = verifyCodeInput.value.trim().toUpperCase();
+    if (code.length !== 6) {
+      setError("verifyCode", "verifyCodeError", "Le code doit contenir 6 caractères.");
+      return;
+    }
+    setError("verifyCode", "verifyCodeError", "");
+
+    const btn = verifyForm.querySelector(".btn-submit");
+    const original = btn.textContent;
+    btn.textContent = "Vérification...";
+    btn.classList.add("loading");
+
+    fetch("/api/verify-email-code", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || ""
+      },
+      body: JSON.stringify({ email: verifyEmail, code: code })
+    })
+      .then(response => response.json())
+      .then((data) => {
+        if (data.success) {
+          showSuccess("C'est fait !", "Ton compte a bien été créé.").then(() => {
+            if (data.redirect) {
+              window.location.href = data.redirect;
+            }
+          });
+        } else {
+          throw new Error(data.error || "Code invalide ou expiré.");
+        }
+      })
+      .catch((error) => {
+        btn.textContent = original;
+        btn.classList.remove("loading");
+        showError("Erreur", error.message);
+      });
+  });
+}
+
+if (resendCodeBtn) {
+  resendCodeBtn.addEventListener("click", () => {
+    if (!verifyEmail) return;
+    resendCodeBtn.textContent = "Envoi...";
+    resendCodeBtn.disabled = true;
+
+    fetch("/api/send-verification-code", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || ""
+      },
+      body: JSON.stringify({ email: verifyEmail })
+    })
+      .then(response => response.json())
+      .then((data) => {
+        resendCodeBtn.textContent = "Renvoyer le code";
+        resendCodeBtn.disabled = false;
+        if (data.success) {
+          showInfo("Code renvoyé", "Un nouveau code a été envoyé à votre email.");
+        } else {
+          showError("Erreur", data.error || "Impossible de renvoyer le code.");
+        }
+      })
+      .catch(() => {
+        resendCodeBtn.textContent = "Renvoyer le code";
+        resendCodeBtn.disabled = false;
+        showError("Erreur", "Problème de connexion réseau.");
+      });
+  });
+}
+
+// Back to signup from verify form
+const backToSignupBtn = document.querySelector('#verifyForm .link-switch[data-form="signup"]');
+if (backToSignupBtn) {
+  backToSignupBtn.addEventListener("click", () => {
+    verifyEmail = "";
+    if (verifyCodeInput) verifyCodeInput.value = "";
+    setError("verifyCode", "verifyCodeError", "");
+    updateVerifyButtonState();
+    switchTo("signup");
+  });
+}
+
 // ============== FORGOT PASSWORD ==============
 const forgotLink = document.getElementById("forgotLink");
 if (forgotLink) {
@@ -392,7 +661,7 @@ if (forgotForm) {
           "auth/missing-email": "L'adresse email est requise.",
           "auth/network-request-failed": "Problème de connexion réseau."
         };
-        setError("forgotEmail", "forgotEmailError", map[error.code] || (error.message || "Une erreur est survenue."));
+        showError("Erreur", map[error.code] || (error.message || "Une erreur est survenue."));
       });
   });
 }
@@ -407,23 +676,36 @@ if (forgotBackBtn) {
   });
 }
 
-// ============== SUCCESS BOX ==============
+// ============== SWEETALERT2 HELPERS ==============
 function showSuccess(title, text) {
-  document.getElementById("successTitle").textContent = title;
-  document.getElementById("successText").textContent = text;
-  forms.forEach(f => f.classList.remove("active"));
-  successBox.classList.add("active");
+  return Swal.fire({
+    icon: 'success',
+    title: title,
+    text: text,
+    confirmButtonColor: '#21c464',
+    confirmButtonText: 'Continuer'
+  });
 }
 
-document.getElementById("successBtn").addEventListener("click", () => {
-  successBox.classList.remove("active");
-  const activeTab = document.querySelector(".auth-tab.active").dataset.form;
-  document.getElementById(activeTab + "Form").classList.add("active");
-  loginForm.reset();
-  signupForm.reset();
-  strengthFill.style.width = "0%";
-  strengthLabel.textContent = "Force du mot de passe";
-});
+function showError(title, text) {
+  return Swal.fire({
+    icon: 'error',
+    title: title,
+    text: text,
+    confirmButtonColor: '#ef4444',
+    confirmButtonText: 'OK'
+  });
+}
+
+function showInfo(title, text) {
+  return Swal.fire({
+    icon: 'info',
+    title: title,
+    text: text,
+    confirmButtonColor: '#38bdf8',
+    confirmButtonText: 'OK'
+  });
+}
 
 // ============== CONNEXION GOOGLE ==============
 function signInWithGoogle() {

@@ -7,7 +7,8 @@
 <title>VERA - Tableau de bord</title>
   <link rel="stylesheet" href="/styleI.css?v=3">
 <link rel="stylesheet" href="/style_INFO.css?v=3">
-<link rel="stylesheet" href="/style_L.css?v=10">
+<link rel="stylesheet" href="/style_L.css?v=11">
+<link rel="stylesheet" href="/style_responsive.css?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   </head>
@@ -33,6 +34,10 @@
       <a class="nav-item" href="/oppotunite">
         <img class="nav-icon" src="/image/3916670.png" alt="Opportunités">
         Opportunités
+      </a>
+      <a class="nav-item" href="/veille">
+        <img class="nav-icon" src="/image/oeil.png" alt="Veille du marché">
+        Veille du marché
       </a>
       <a class="nav-item" href="/candidatures">
         <img class="nav-icon" src="/image/3917512.png" alt="Candidatures">
@@ -457,18 +462,21 @@
           <button class="rating-close" aria-label="Fermer">×</button>
         </div>
         <div class="rating-body">
-          <p class="rating-question">Aimez-vous votre expérience sur VERA ?</p>
-          <div class="rating-options">
-            <button class="rating-btn like-btn" data-rating="1">
-              <span class="rating-icon">👍</span>
-              <span>J'aime</span>
+          <p class="rating-question">Quelle note donnez-vous à votre expérience sur VERA ?</p>
+          <div class="rating-form">
+            <div class="rating-options rating-stars" role="group" aria-label="Notez votre expérience de 1 à 5 étoiles">
+              <button class="rating-star" type="button" data-rating="1" aria-label="1 étoile" aria-pressed="false">★</button>
+              <button class="rating-star" type="button" data-rating="2" aria-label="2 étoiles" aria-pressed="false">★</button>
+              <button class="rating-star" type="button" data-rating="3" aria-label="3 étoiles" aria-pressed="false">★</button>
+              <button class="rating-star" type="button" data-rating="4" aria-label="4 étoiles" aria-pressed="false">★</button>
+              <button class="rating-star" type="button" data-rating="5" aria-label="5 étoiles" aria-pressed="false">★</button>
+            </div>
+            <button class="rating-submit" type="button" disabled aria-busy="false">
+              <span class="rating-submit-spinner" aria-hidden="true"></span>
+              <span>Envoyer mon avis</span>
             </button>
-            <button class="rating-btn dislike-btn" data-rating="0">
-              <span class="rating-icon">👎</span>
-              <span>Je n'aime pas</span>
-            </button>
+            <p class="rating-error" role="alert" hidden></p>
           </div>
-          <p class="rating-thanks" style="display:none;">Merci pour votre avis !</p>
         </div>
       </div>
     `;
@@ -481,11 +489,42 @@
     console.log('[Rating] Showing popup');
     
     const popup = createRatingPopup();
-    const likeBtn = popup.querySelector('.like-btn');
-    const dislikeBtn = popup.querySelector('.dislike-btn');
+    const starButtons = Array.from(popup.querySelectorAll('.rating-star'));
     const closeBtn = popup.querySelector('.rating-close');
-    const thanksMsg = popup.querySelector('.rating-thanks');
-    const options = popup.querySelector('.rating-options');
+    const ratingStars = popup.querySelector('.rating-stars');
+    const submitBtn = popup.querySelector('.rating-submit');
+    const errorMsg = popup.querySelector('.rating-error');
+    let selectedRating = 0;
+
+    function highlightStars(rating) {
+      starButtons.forEach((star, index) => {
+        star.classList.toggle('is-active', index < rating);
+      });
+    }
+
+    function selectRating(rating) {
+      selectedRating = rating;
+      starButtons.forEach((star) => {
+        star.setAttribute('aria-pressed', String(Number(star.dataset.rating) === rating));
+      });
+      highlightStars(rating);
+      submitBtn.disabled = false;
+      errorMsg.hidden = true;
+    }
+
+    starButtons.forEach((star) => {
+      const rating = Number(star.dataset.rating);
+      star.addEventListener('click', () => selectRating(rating));
+      star.addEventListener('mouseenter', () => highlightStars(rating));
+      star.addEventListener('focus', () => highlightStars(rating));
+    });
+
+    ratingStars.addEventListener('mouseleave', () => highlightStars(selectedRating));
+    ratingStars.addEventListener('focusout', (event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) {
+        highlightStars(selectedRating);
+      }
+    });
 
     function hidePopup() {
       popup.classList.add('hiding');
@@ -493,9 +532,21 @@
     }
 
     async function submitRating(score) {
+      if (submitBtn.disabled || score < 1 || score > 5) return;
+
       const user = firebase.auth().currentUser;
-      if (!user) return;
+      if (!user) {
+        errorMsg.textContent = 'Votre session a expiré. Reconnectez-vous pour envoyer votre note.';
+        errorMsg.hidden = false;
+        return;
+      }
       
+      submitBtn.disabled = true;
+      submitBtn.classList.add('is-loading');
+      submitBtn.setAttribute('aria-busy', 'true');
+      starButtons.forEach((star) => {
+        star.disabled = true;
+      });
       try {
         await firebase.database().ref('ratings/' + user.uid).set({
           score: score,
@@ -503,16 +554,23 @@
           userAgent: navigator.userAgent
         });
         markRatingShown();
-        options.style.display = 'none';
-        thanksMsg.style.display = 'block';
-        setTimeout(hidePopup, 2000);
+        hidePopup();
       } catch (error) {
         console.error('Erreur envoi rating:', error);
+        errorMsg.textContent = 'Impossible d’envoyer votre note pour le moment. Veuillez réessayer.';
+        errorMsg.hidden = false;
+        submitBtn.classList.remove('is-loading');
+        submitBtn.setAttribute('aria-busy', 'false');
+        submitBtn.disabled = false;
+        starButtons.forEach((star) => {
+          star.disabled = false;
+        });
       }
     }
 
-    likeBtn.addEventListener('click', () => submitRating(5));
-    dislikeBtn.addEventListener('click', () => submitRating(1));
+    submitBtn.addEventListener('click', () => {
+      if (selectedRating > 0) submitRating(selectedRating);
+    });
     closeBtn.addEventListener('click', hidePopup);
     popup.addEventListener('click', (e) => {
       if (e.target === popup) hidePopup();

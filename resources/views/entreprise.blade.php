@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="{{ asset('style_ENT.css') }}?v=10">
 <link rel="stylesheet" href="/style_INFO.css?v=4">
 <link rel="stylesheet" href="/style_L.css?v=10">
+<link rel="stylesheet" href="/style_portal_responsive.css?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
@@ -17,7 +18,7 @@
 <div class="app">
 
   <!-- SIDEBAR -->
-  <aside class="sidebar">
+  <aside class="sidebar" id="portalSidebar">
     <div class="brand">
       <!-- <img src="/image/veras1.png" alt="VERA" class="brand-logo"> -->
       <div>
@@ -86,7 +87,8 @@
 
     <!-- TOPBAR -->
     <header class="topbar">
-       <button class="hamburger"><img src="/image/3917293.png" alt="Menu" width="20" height="20" style="object-fit:contain;"></button>
+       <button class="hamburger" id="sidebarToggle" type="button" aria-label="Ouvrir le menu" aria-controls="portalSidebar" aria-expanded="false"><img src="/image/3917293.png" alt="" width="20" height="20" style="object-fit:contain;"></button>
+      <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
       <div class="search">
         <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="2"/></svg>
         <input type="text" placeholder="Rechercher un candidat, une compétence...">
@@ -1077,5 +1079,6 @@ firebase.auth().onAuthStateChanged(function(user) {
   }
 })();
 </script>
+<script src="/portal-responsive.js?v=1"></script>
 </body>
 </html>

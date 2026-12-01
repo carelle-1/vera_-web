@@ -6,13 +6,14 @@
 <link rel="icon" href="/image/vera1.png">
 <title>VERA Admin - Tableau de bord</title>
 <link rel="stylesheet" href="{{ asset('styleAD.css') }}?v=3">
+<link rel="stylesheet" href="/style_portal_responsive.css?v=1">
 </head>
 <body>
 
 <div class="app">
 
   <!-- SIDEBAR -->
-  <aside class="sidebar">
+  <aside class="sidebar" id="portalSidebar">
     <div class="brand">
       <!-- <div class="brand-logo">V</div> -->
       <div>
@@ -84,7 +85,8 @@
 
     <!-- TOPBAR -->
     <header class="topbar">
-      <!-- <button class="hamburger">☰</button> -->
+      <button class="hamburger" id="sidebarToggle" type="button" aria-label="Ouvrir le menu" aria-controls="portalSidebar" aria-expanded="false" style="display:none;">☰</button>
+      <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
       <div class="search">
         <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="2"/></svg>
         <input type="text" placeholder="Rechercher un utilisateur, une entreprise, une offre...">
@@ -897,5 +899,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script src="{{ asset('firebase-init.js') }}"></script>
 <script src="{{ asset('scriptAD.js') }}?v=23"></script>
+<script src="/portal-responsive.js?v=1"></script>
 </body>
 </html>

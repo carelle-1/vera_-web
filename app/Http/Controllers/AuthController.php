@@ -6,6 +6,9 @@ use Illuminate\Http\Request;
 use Kreait\Firebase\Contract\Auth;
 use Kreait\Firebase\Contract\Database;
 use Illuminate\Support\Facades\Auth as LaravelAuth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use App\Models\User;
 
 class AuthController extends Controller
@@ -83,6 +86,63 @@ class AuthController extends Controller
             \Log::error('Firebase sync error: ' . $e->getMessage());
             return response()->json(['error' => $e->getMessage()], 500);
         }
+    }
+
+    /**
+     * Envoie un code de vérification à 6 caractères par email
+     */
+    public function sendVerificationCode(Request $request)
+    {
+        $request->validate(['email' => 'required|email']);
+
+        $email = $request->input('email');
+        $code = Str::upper(Str::random(6)); // 6 caractères alphanumériques
+
+        // Stocker le code en cache avec expiration 10 min
+        Cache::put("verify_code_{$email}", $code, now()->addMinutes(10));
+
+        // Envoyer l'email
+        try {
+            Mail::raw("Votre code de vérification VERA : {$code}\n\nCe code expire dans 10 minutes.", function ($message) use ($email) {
+                $message->to($email)
+                    ->subject('Code de vérification VERA');
+            });
+        } catch (\Exception $e) {
+            \Log::error('Email verification send error: ' . $e->getMessage());
+            return response()->json(['error' => 'Erreur envoi email'], 500);
+        }
+
+        return response()->json(['success' => true]);
+    }
+
+    /**
+     * Vérifie le code de vérification email
+     */
+    public function verifyEmailCode(Request $request)
+    {
+        $request->validate(['email' => 'required|email', 'code' => 'required|string|size:6']);
+
+        $email = $request->input('email');
+        $code = Str::upper($request->input('code'));
+        $storedCode = Cache::get("verify_code_{$email}");
+
+        if (!$storedCode || $storedCode !== $code) {
+            return response()->json(['success' => false, 'error' => 'Code invalide ou expiré.'], 400);
+        }
+
+        // Marquer l'email comme vérifié
+        $user = User::where('email', $email)->first();
+        if ($user) {
+            $user->email_verified_at = now();
+            $user->save();
+        }
+
+        Cache::forget("verify_code_{$email}");
+
+        // Déterminer la redirection selon le rôle
+        $redirect = $user && $user->role === 'entreprise' ? '/entreprise' : '/tableau-de-bord';
+
+        return response()->json(['success' => true, 'redirect' => $redirect]);
     }
 
     /**
